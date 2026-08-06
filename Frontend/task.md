@@ -1,0 +1,45 @@
+# Task List: Reusable Invitation Component Library
+
+- [x] Create common components
+  - [x] SectionContainer
+  - [x] SectionHeading
+  - [x] DecorativeDivider
+  - [x] PrimaryButton
+  - [x] SecondaryButton
+  - [x] GlassCard
+  - [x] AnimatedBackground
+  - [x] ImageFrame
+  - [x] LoadingSkeleton
+  - [x] EmptyState
+  - [x] Modal
+  - [x] Toast
+  - [x] AnimatedSectionWrapper
+- [x] Create cover wrapper components
+  - [x] InvitationWrapper
+  - [x] InvitationCover
+  - [x] RevealAnimation
+- [x] Create invitation section components
+  - [x] HeroSection
+  - [x] CountdownSection
+  - [x] EventDetailsSection
+  - [x] TimelineSection
+  - [x] GallerySection
+  - [x] StorySection
+  - [x] HostSection
+  - [x] FamilySection
+  - [x] MemoriesSection
+  - [x] HighlightsSection
+  - [x] QuoteSection
+  - [x] VenueSection
+  - [x] GoogleMapSection
+  - [x] MusicPlayer
+  - [x] PhotoCarousel
+  - [x] VideoSection
+  - [x] DressCodeSection
+  - [x] GiftRegistrySection
+  - [x] FAQSection
+  - [x] ContactSection
+  - [x] CTASection
+  - [x] FooterSection
+- [x] Refactor live invitation route `src/routes/invitations.$id.jsx`
+- [x] Verify build and integration

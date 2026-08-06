@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/invitations._id-Cd31UTnc.js","assets/link-XjtKFdPm.js","assets/x-DXihmjDt.js","assets/invitation.service-DmDvAQGm.js","assets/templateRegistry-CuRk5pIG.js","assets/clock-BHr5QTu0.js","assets/template.service-Cou8cGSF.js","assets/template-baby-DYcO6FGP.js"])))=>i.map(i=>d[i]);
+import{n as e,r as t,t as n}from"./preload-helper-DF6jObBx.js";var r=t(`/invitations/$id`)({component:e(()=>n(()=>import(`./invitations._id-Cd31UTnc.js`),__vite__mapDeps([0,1,2,3,4,5,6,7])),`component`)});export{r as t};

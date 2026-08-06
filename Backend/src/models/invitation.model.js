@@ -1,28 +1,28 @@
-const mongooose = require("mongoose");
+const mongoose = require("mongoose");
 
-const invitationSchema = new mongooose.Schema({
+const invitationSchema = new mongoose.Schema({
     userId: {
-        type: mongooose.Schema.Types.ObjectId,
+        type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true
-    }, 
+    },
 
-    templateId : {
-        Type: mongooose.Schema.Types.ObjectId,
+    templateId: {
+        type: mongoose.Schema.Types.ObjectId,
         ref: "Template",
         required: true
     },
 
     occasion: {
-        Type: String,
+        type: String,
         required: true
     },
 
-    eventdetails: {
-       type: mongooose.Schema.Types.Mixed,
+    eventDetails: {
+        type: mongoose.Schema.Types.Mixed,
     },
 
-    images:[
+    images: [
         {
             url: String,
             publicId: String
@@ -35,10 +35,27 @@ const invitationSchema = new mongooose.Schema({
         title: String
     },
 
-},{
+    status: {
+        type: String,
+        enum: ["Draft", "Published"],
+        default: "Draft"
+    },
+
+    paymentStatus: {
+        type: String,
+        enum: ["Pending", "Paid"],
+        default: "Pending"
+    },
+
+    deployedUrl: {
+        type: String,
+        default: ""
+    }
+
+}, {
     timestamps: true
 })
 
-const invitation = mongooose.model("Invitation",invitationSchema)
+const invitation = mongoose.model("Invitation", invitationSchema)
 
 module.exports = invitation
