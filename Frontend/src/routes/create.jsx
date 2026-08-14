@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import DashboardLayout from "../layouts/DashboardLayout";
 import { templateService } from "../services/template.service";
 import { invitationService } from "../services/invitation.service";
+import { templateRegistry } from "../templates/templateRegistry";
+import { uploadService } from "../services/upload.service";
 import {
   Compass,
   ArrowLeft,
@@ -39,7 +41,7 @@ function CreateWizard() {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [templates, setTemplates] = useState([]);
   const [formValues, setFormValues] = useState({});
-  
+
   // Media states
   const [uploadedImages, setUploadedImages] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(null);
@@ -139,6 +141,9 @@ function CreateWizard() {
 
   // Template selection handler
   const handleSelectTemplate = (tpl) => {
+
+    console.log(tpl)
+
     setSelectedTemplate(tpl);
     // Initialize form fields
     const initialForm = {};
@@ -157,31 +162,31 @@ function CreateWizard() {
     }));
   };
 
-  // Mock upload images
-  const handleImageUpload = (e) => {
+  // Upload real images to backend
+  const handleImageUpload = async (e) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     setUploadProgress(10);
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          setUploadProgress(null);
-          // Add standard luxury mock images
-          const newImages = [...uploadedImages];
-          newImages.push(
-            "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=400"
-          );
-          setUploadedImages(newImages);
-          return null;
-        }
-        return prev + 30;
-      });
-    }, 300);
+    try {
+      const result = await uploadService.uploadImage(files[0]);
+      // setUploadedImages((prev) => [...prev, result.url]);
+      setUploadedImages((prev) => [
+        ...prev,
+        {
+          url: result.url,
+          publicId: result.publicId,
+        },
+      ]);
+      setUploadProgress(100);
+      setTimeout(() => setUploadProgress(null), 500);
+    } catch (err) {
+      console.error("Upload failed", err);
+      setUploadProgress(null);
+      alert("Failed to upload image. Please try again.");
+    }
   };
 
-  // Save changes in memory
   const handleSaveDraft = async () => {
     setSaving(true);
     try {
@@ -194,6 +199,7 @@ function CreateWizard() {
       } else {
         await invitationService.createInvitation(
           selectedTemplate._id,
+          occasion,
           formValues,
           uploadedImages,
           musicOption
@@ -201,7 +207,8 @@ function CreateWizard() {
       }
       navigate({ to: "/dashboard" });
     } catch (err) {
-      alert("Failed to save campaign draft.");
+      console.error("Save Draft Error:", err);
+      alert(err?.response?.data?.message || err.message || "Failed to save campaign draft.");
     } finally {
       setSaving(false);
     }
@@ -215,6 +222,7 @@ function CreateWizard() {
       if (!activeId) {
         const newInvite = await invitationService.createInvitation(
           selectedTemplate._id,
+          occasion,
           formValues,
           uploadedImages,
           musicOption
@@ -233,7 +241,10 @@ function CreateWizard() {
       setPaymentModalOpen(false);
       setCurrentStep(7); // success page
     } catch (err) {
-      alert("Payment processing encountered an issue.");
+      console.error("Payment/Publish Error:", err);
+      alert(err?.response?.data?.message || err.message || "Payment processing encountered an issue. Please try again.");
+      setPaymentModalOpen(false);
+      return; // Do NOT continue the flow if persistence fails
     } finally {
       setPaymentProcessing(false);
     }
@@ -320,12 +331,10 @@ function CreateWizard() {
             <div className="hidden grid-cols-6 gap-3 md:grid">
               {steps.map((s) => (
                 <div key={s.n} className="flex flex-col gap-1.5">
-                  <div className={`h-1.5 rounded-full transition-colors duration-500 ${
-                    currentStep >= s.n ? "bg-gold" : "bg-white/5"
-                  }`} />
-                  <span className={`text-[10px] uppercase tracking-widest transition-colors ${
-                    currentStep === s.n ? "text-gold font-medium" : "text-foreground/40"
-                  }`}>
+                  <div className={`h-1.5 rounded-full transition-colors duration-500 ${currentStep >= s.n ? "bg-gold" : "bg-white/5"
+                    }`} />
+                  <span className={`text-[10px] uppercase tracking-widest transition-colors ${currentStep === s.n ? "text-gold font-medium" : "text-foreground/40"
+                    }`}>
                     {s.l}
                   </span>
                 </div>
@@ -356,9 +365,8 @@ function CreateWizard() {
                 <button
                   key={o.name}
                   onClick={() => handleSelectOccasion(o.name)}
-                  className={`flex items-center justify-between rounded-3xl glass gradient-border p-6 text-left hover:border-gold/40 hover:-translate-y-1 transition duration-300 group ${
-                    occasion === o.name ? "border-gold/60 bg-gold/5" : ""
-                  }`}
+                  className={`flex items-center justify-between rounded-3xl glass gradient-border p-6 text-left hover:border-gold/40 hover:-translate-y-1 transition duration-300 group ${occasion === o.name ? "border-gold/60 bg-gold/5" : ""
+                    }`}
                 >
                   <div className="flex items-center gap-4">
                     <span className="text-3xl">{o.icon}</span>
@@ -461,8 +469,17 @@ function CreateWizard() {
                   Back
                 </button>
                 <button
-                  onClick={() => setCurrentStep(4)}
-                  disabled={!isFormValid}
+                  onClick={() => {
+                    const missingFields = currentTpl?.fields.filter(
+                      (f) => f.required && (!formValues[f.name] || typeof formValues[f.name] !== 'string' || formValues[f.name].trim() === "")
+                    );
+                    if (missingFields && missingFields.length > 0) {
+                      const fieldNames = missingFields.map(f => f.label).join(", ");
+                      alert(`Please fill out the following required fields: ${fieldNames}`);
+                      return;
+                    }
+                    setCurrentStep(4);
+                  }}
                   className="btn-gold btn-gold-hover !py-2.5 !px-6 text-xs uppercase tracking-widest gap-2 flex-1"
                 >
                   Continue to Gallery
@@ -477,45 +494,42 @@ function CreateWizard() {
                 <h4 className="text-xs uppercase tracking-widest text-foreground/50 mb-4 text-center">
                   Live details binding
                 </h4>
-                <div className="aspect-[3/4] rounded-3xl bg-royal-deep border border-gold/20 flex flex-col items-center justify-center p-6 text-center text-foreground relative overflow-hidden">
-                  <div className="absolute inset-4 border border-gold/10 pointer-events-none" />
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-gold font-medium">
-                    SAVE THE DATE
-                  </span>
-                  <div className="h-px w-12 bg-gold/30 my-4" />
-                  {currentTpl.templateCode === "wedding_aurelia" ? (
-                    <div className="space-y-4">
-                      <h3 className="font-display text-3xl leading-snug">
-                        {formValues.brideName || "Bride Name"} <br /> & <br /> {formValues.groomName || "Groom Name"}
-                      </h3>
-                      <p className="text-xs text-foreground/75 font-serif max-w-xs mx-auto italic">
-                        {formValues.quote || '"A beautiful journey starting shortly..."'}
-                      </p>
-                      <p className="text-xs text-gold/80 mt-6 font-semibold">
-                        {formValues.date || "Date"} · {formValues.time || "Time"}
-                      </p>
-                      <p className="text-[10px] text-foreground/55 uppercase tracking-wider">
-                        {formValues.venue || "Luxury Venue Venue"}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <h3 className="font-display text-3xl leading-snug">
-                        {formValues.celebrantName || formValues.eventTitle || "Special Event"}
-                      </h3>
-                      {formValues.age && (
-                        <p className="text-sm text-gold uppercase tracking-[0.2em]">
-                          Celebrated Age: {formValues.age}
-                        </p>
-                      )}
-                      <p className="text-xs text-gold/80 mt-6 font-semibold">
-                        {formValues.date || "Date"} · {formValues.time || "Time"}
-                      </p>
-                      <p className="text-[10px] text-foreground/55 uppercase tracking-wider">
-                        {formValues.venue || "Luxury Venue Venue"}
-                      </p>
-                    </div>
-                  )}
+                <div className="aspect-[3/4] rounded-3xl bg-noir border border-gold/20 overflow-hidden overflow-y-auto relative">
+                  {(() => {
+                    const TemplateComponent = templateRegistry[currentTpl.templateCode];
+                    if (TemplateComponent) {
+                      return (
+                        <div className="transform scale-[0.45] origin-top-left w-[222%]">
+                          <TemplateComponent
+                            eventDetails={formValues}
+                            images={uploadedImages}
+                            music={musicOption}
+                          />
+                        </div>
+                      );
+                    }
+                    // Fallback for templates not yet in the registry
+                    return (
+                      <div className="flex flex-col items-center justify-center p-6 text-center text-foreground min-h-full bg-royal-deep relative">
+                        <div className="absolute inset-4 border border-gold/10 pointer-events-none" />
+                        <span className="text-[10px] uppercase tracking-[0.3em] text-gold font-medium">
+                          SAVE THE DATE
+                        </span>
+                        <div className="h-px w-12 bg-gold/30 my-4" />
+                        <div className="space-y-4">
+                          <h3 className="font-display text-3xl leading-snug">
+                            {formValues.celebrantName || formValues.eventTitle || formValues.brideName || "Special Event"}
+                          </h3>
+                          <p className="text-xs text-gold/80 mt-6 font-semibold">
+                            {formValues.date || "Date"} · {formValues.time || "Time"}
+                          </p>
+                          <p className="text-[10px] text-foreground/55 uppercase tracking-wider">
+                            {formValues.venue || "Luxury Venue"}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
               </div>
             </div>
@@ -570,7 +584,7 @@ function CreateWizard() {
                   <div className="grid grid-cols-4 gap-4">
                     {uploadedImages.map((img, i) => (
                       <div key={i} className="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-noir group">
-                        <img src={img} alt="" className="h-full w-full object-cover" />
+                        <img src={img.url} alt="" className="h-full w-full object-cover" />
                         <button
                           onClick={() => {
                             setUploadedImages(uploadedImages.filter((_, idx) => idx !== i));
@@ -626,11 +640,10 @@ function CreateWizard() {
                     <div
                       key={track.name}
                       onClick={() => setMusicOption(track)}
-                      className={`flex items-center justify-between rounded-2xl border p-4 cursor-pointer transition ${
-                        isSelected
-                          ? "border-gold bg-gold/5"
-                          : "border-white/10 hover:border-white/30 bg-white/5"
-                      }`}
+                      className={`flex items-center justify-between rounded-2xl border p-4 cursor-pointer transition ${isSelected
+                        ? "border-gold bg-gold/5"
+                        : "border-white/10 hover:border-white/30 bg-white/5"
+                        }`}
                     >
                       <div className="flex items-center gap-3">
                         <span className="p-2.5 rounded-full bg-gold/10 text-gold">
@@ -647,11 +660,10 @@ function CreateWizard() {
                           e.stopPropagation();
                           togglePlayAudio(track);
                         }}
-                        className={`p-2.5 rounded-full border transition ${
-                          isCurrentlyPlaying
-                            ? "bg-gold text-noir border-gold"
-                            : "border-white/10 hover:border-gold/50 text-foreground/80 hover:text-gold"
-                        }`}
+                        className={`p-2.5 rounded-full border transition ${isCurrentlyPlaying
+                          ? "bg-gold text-noir border-gold"
+                          : "border-white/10 hover:border-gold/50 text-foreground/80 hover:text-gold"
+                          }`}
                       >
                         {isCurrentlyPlaying ? <Pause size={14} /> : <Play size={14} />}
                       </button>
@@ -713,58 +725,44 @@ function CreateWizard() {
                 <div className="absolute top-0 inset-x-0 h-6 bg-noir flex justify-center items-center z-20">
                   <div className="w-24 h-4 rounded-b-xl bg-noir" />
                 </div>
-                <div className="flex-1 bg-royal-deep text-foreground flex flex-col p-6 items-center justify-center text-center relative overflow-y-auto pt-10">
-                  <div className="absolute inset-4 border border-gold/15 pointer-events-none" />
-                  
-                  <span className="text-[10px] uppercase tracking-[0.4em] text-gold font-medium">
-                    SAVE THE DATE
-                  </span>
-                  <div className="h-px w-10 bg-gold/30 my-4" />
-
-                  {currentTpl.templateCode === "wedding_aurelia" ? (
-                    <div className="space-y-5">
-                      <h3 className="font-display text-3xl text-gold-gradient">
-                        {formValues.brideName || "Bride's Name"} <br />
-                        <span className="text-sm font-serif italic text-white/55 my-1 block">&</span>
-                        {formValues.groomName || "Groom's Name"}
-                      </h3>
-                      <p className="text-xs text-foreground/75 italic font-serif leading-relaxed max-w-xs">
-                        {formValues.quote || '"Together they write their story, starting with this evening under the sun."'}
-                      </p>
-                      
-                      <div className="h-px w-8 bg-gold/20 my-4 mx-auto" />
-                      
-                      <p className="text-xs font-semibold text-gold/80">
-                        {formValues.date || "2026-09-24"} <br /> {formValues.time || "5:00 PM"}
-                      </p>
-                      <p className="text-[10px] text-foreground/50 uppercase tracking-widest leading-relaxed">
-                        {formValues.venue || "The Grand Villa Royal, Lake Como"}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-4">
-                      <h3 className="font-display text-3xl text-gold-gradient">
-                        {formValues.celebrantName || formValues.eventTitle || "Bespoke Evening"}
-                      </h3>
-                      {formValues.age && (
-                        <p className="text-sm text-gold uppercase tracking-[0.2em]">
-                          Turning {formValues.age} Years Young
-                        </p>
-                      )}
-                      
-                      <div className="h-px w-8 bg-gold/20 my-4 mx-auto" />
-
-                      <p className="text-xs font-semibold text-gold/80">
-                        {formValues.date || "2026-07-28"} <br /> {formValues.time || "8:00 PM"}
-                      </p>
-                      <p className="text-[10px] text-foreground/50 uppercase tracking-widest leading-relaxed">
-                        {formValues.venue || "The Onyx Ballroom, New York"}
-                      </p>
-                    </div>
-                  )}
+                <div className="flex-1 overflow-y-auto relative">
+                  {(() => {
+                    const TemplateComponent = templateRegistry[currentTpl.templateCode];
+                    if (TemplateComponent) {
+                      return (
+                        <TemplateComponent
+                          eventDetails={formValues}
+                          images={uploadedImages}
+                          music={musicOption}
+                        />
+                      );
+                    }
+                    // Fallback for templates not yet in the registry
+                    return (
+                      <div className="bg-royal-deep text-foreground flex flex-col p-6 items-center justify-center text-center min-h-full relative">
+                        <div className="absolute inset-4 border border-gold/15 pointer-events-none" />
+                        <span className="text-[10px] uppercase tracking-[0.4em] text-gold font-medium">
+                          SAVE THE DATE
+                        </span>
+                        <div className="h-px w-10 bg-gold/30 my-4" />
+                        <div className="space-y-4">
+                          <h3 className="font-display text-3xl text-gold-gradient">
+                            {formValues.celebrantName || formValues.eventTitle || formValues.brideName || "Bespoke Evening"}
+                          </h3>
+                          <div className="h-px w-8 bg-gold/20 my-4 mx-auto" />
+                          <p className="text-xs font-semibold text-gold/80">
+                            {formValues.date || "2026-07-28"} <br /> {formValues.time || "8:00 PM"}
+                          </p>
+                          <p className="text-[10px] text-foreground/50 uppercase tracking-widest leading-relaxed">
+                            {formValues.venue || "The Onyx Ballroom, New York"}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {musicOption && (
-                    <div className="absolute bottom-6 inset-x-6 bg-noir/50 backdrop-blur-md rounded-2xl p-2.5 border border-white/5 flex items-center justify-between text-left">
+                    <div className="absolute bottom-6 inset-x-6 bg-noir/50 backdrop-blur-md rounded-2xl p-2.5 border border-white/5 flex items-center justify-between text-left z-10">
                       <div className="flex items-center gap-2">
                         <span className="p-2 bg-gold/15 text-gold rounded-full">
                           <Music size={12} className="animate-spin-slow" />

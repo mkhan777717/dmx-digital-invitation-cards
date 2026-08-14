@@ -9,6 +9,7 @@
   "scripts": {
     "test": "nodemon index.js",
     "dev": "nodemon index.js"
+
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

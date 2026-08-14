@@ -1,106 +1,16 @@
 import { o as __toESM } from "../_runtime.mjs";
-import { s as performance_default } from "../_libs/h3+rou3+srvx+unenv.mjs";
+import { r as performance_default } from "../_libs/framer-motion.mjs";
 import { n as require_jsx_runtime, r as require_react, t as QueryClientProvider } from "../_libs/react+tanstack__react-query.mjs";
-import { c as HeadContent, d as Outlet, f as createFileRoute, h as useRouter, m as Link, p as createRootRouteWithContext, s as Scripts, u as createRouter } from "../_libs/@tanstack/react-router+[...].mjs";
+import { c as HeadContent, d as createRouter, f as Outlet, g as Link, h as createRootRouteWithContext, m as createFileRoute, p as lazyRouteComponent, s as Scripts, v as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
+import { t as Route$8 } from "./create-BGKx-Orz.mjs";
+import { t as AuthProvider } from "./AuthContext-osDAmuYW.mjs";
+import { i as template_wedding_default, n as template_birthday_default, r as template_corporate_default, t as template_baby_default } from "./template-baby-CosdeNUk.mjs";
+import { t as Route$9 } from "./invitations._id-GlzZl22A.mjs";
 import { t as QueryClient } from "../_libs/tanstack__query-core.mjs";
-import { t as axios } from "../_libs/axios+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-D3nNRI0U.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-Cl6P2dZ8.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
-var styles_default = "/assets/styles-C6favStr.css";
-var api = axios.create({
-	baseURL: "http://localhost:5000/api",
-	withCredentials: true,
-	headers: { "Content-Type": "application/json" }
-});
-var USER_KEY = "premier_invites_user";
-var authService = {
-	async register(userName, email, password) {
-		return (await api.post("/register", {
-			userName,
-			email,
-			password
-		})).data;
-	},
-	async login(email, password) {
-		const response = await api.post("/login", {
-			email,
-			password
-		});
-		const user = {
-			email,
-			userName: email.split("@")[0]
-		};
-		localStorage.setItem(USER_KEY, JSON.stringify(user));
-		return response.data;
-	},
-	async logout() {
-		const response = await api.post("/logout");
-		localStorage.removeItem(USER_KEY);
-		return response.data;
-	},
-	getCurrentUser() {
-		try {
-			const userStr = localStorage.getItem(USER_KEY);
-			return userStr ? JSON.parse(userStr) : null;
-		} catch {
-			return null;
-		}
-	},
-	setCurrentUser(user) {
-		if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
-		else localStorage.removeItem(USER_KEY);
-	}
-};
-var AuthContext = (0, import_react.createContext)(null);
-function AuthProvider({ children }) {
-	const [user, setUser] = (0, import_react.useState)(null);
-	const [loading, setLoading] = (0, import_react.useState)(true);
-	(0, import_react.useEffect)(() => {
-		const cachedUser = authService.getCurrentUser();
-		if (cachedUser) setUser(cachedUser);
-		setLoading(false);
-	}, []);
-	const login = async (email, password) => {
-		setLoading(true);
-		try {
-			await authService.login(email, password);
-			const loggedUser = authService.getCurrentUser();
-			setUser(loggedUser);
-			return loggedUser;
-		} finally {
-			setLoading(false);
-		}
-	};
-	const register = async (userName, email, password) => {
-		setLoading(true);
-		try {
-			await authService.register(userName, email, password);
-		} finally {
-			setLoading(false);
-		}
-	};
-	const logout = async () => {
-		setLoading(true);
-		try {
-			await authService.logout();
-			setUser(null);
-		} finally {
-			setLoading(false);
-		}
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthContext.Provider, {
-		value: {
-			user,
-			loading,
-			login,
-			register,
-			logout,
-			setUser
-		},
-		children
-	});
-}
+var styles_default = "/assets/styles-DzIqDiZK.css";
 function NotFoundComponent() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "flex min-h-screen items-center justify-center bg-background px-4",
@@ -169,7 +79,7 @@ function ErrorComponent({ error, reset }) {
 		})
 	});
 }
-var Route$1 = createRootRouteWithContext()({
+var Route$7 = createRootRouteWithContext()({
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
@@ -260,17 +170,25 @@ function RootShell({ children }) {
 	});
 }
 function RootComponent() {
-	const { queryClient } = Route$1.useRouteContext();
+	const { queryClient } = Route$7.useRouteContext();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QueryClientProvider, {
 		client: queryClient,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AuthProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Outlet, {}) })
 	});
 }
+var $$splitComponentImporter$5 = () => import("./templates-CBo6cPUO.mjs");
+var Route$6 = createFileRoute("/templates")({ component: lazyRouteComponent($$splitComponentImporter$5, "component") });
+var $$splitComponentImporter$4 = () => import("./register-B70PkGB4.mjs");
+var Route$5 = createFileRoute("/register")({ component: lazyRouteComponent($$splitComponentImporter$4, "component") });
+var $$splitComponentImporter$3 = () => import("./profile-DLFlReWj.mjs");
+var Route$4 = createFileRoute("/profile")({ component: lazyRouteComponent($$splitComponentImporter$3, "component") });
+var $$splitComponentImporter$2 = () => import("./my-invitations-D7VPKeZc.mjs");
+var Route$3 = createFileRoute("/my-invitations")({ component: lazyRouteComponent($$splitComponentImporter$2, "component") });
+var $$splitComponentImporter$1 = () => import("./login-CyigglLo.mjs");
+var Route$2 = createFileRoute("/login")({ component: lazyRouteComponent($$splitComponentImporter$1, "component") });
+var $$splitComponentImporter = () => import("./dashboard-Cw3rR0sM.mjs");
+var Route$1 = createFileRoute("/dashboard")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
 var hero_bg_default = "/assets/hero-bg-MXWWQVUn.jpg";
-var template_wedding_default = "/assets/template-wedding-CKjFj4ig.jpg";
-var template_birthday_default = "/assets/template-birthday-BQI4EgVK.jpg";
-var template_corporate_default = "/assets/template-corporate-I9WVIPOL.jpg";
-var template_baby_default = "/assets/template-baby-DF7Aj9Al.jpg";
 var Route = createFileRoute("/")({ component: Index });
 function ArrowIcon({ size = 16, className = "" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
@@ -1695,12 +1613,61 @@ function Index() {
 		]
 	});
 }
-var rootRouteChildren = { IndexRoute: Route.update({
-	id: "/",
-	path: "/",
-	getParentRoute: () => Route$1
-}) };
-var routeTree = Route$1._addFileChildren(rootRouteChildren);
+var TemplatesRoute = Route$6.update({
+	id: "/templates",
+	path: "/templates",
+	getParentRoute: () => Route$7
+});
+var RegisterRoute = Route$5.update({
+	id: "/register",
+	path: "/register",
+	getParentRoute: () => Route$7
+});
+var ProfileRoute = Route$4.update({
+	id: "/profile",
+	path: "/profile",
+	getParentRoute: () => Route$7
+});
+var MyInvitationsRoute = Route$3.update({
+	id: "/my-invitations",
+	path: "/my-invitations",
+	getParentRoute: () => Route$7
+});
+var LoginRoute = Route$2.update({
+	id: "/login",
+	path: "/login",
+	getParentRoute: () => Route$7
+});
+var DashboardRoute = Route$1.update({
+	id: "/dashboard",
+	path: "/dashboard",
+	getParentRoute: () => Route$7
+});
+var CreateRoute = Route$8.update({
+	id: "/create",
+	path: "/create",
+	getParentRoute: () => Route$7
+});
+var rootRouteChildren = {
+	IndexRoute: Route.update({
+		id: "/",
+		path: "/",
+		getParentRoute: () => Route$7
+	}),
+	CreateRoute,
+	DashboardRoute,
+	LoginRoute,
+	MyInvitationsRoute,
+	ProfileRoute,
+	RegisterRoute,
+	TemplatesRoute,
+	InvitationsIdRoute: Route$9.update({
+		id: "/invitations/$id",
+		path: "/invitations/$id",
+		getParentRoute: () => Route$7
+	})
+};
+var routeTree = Route$7._addFileChildren(rootRouteChildren)._addFileTypes();
 var getRouter = () => {
 	return createRouter({
 		routeTree,

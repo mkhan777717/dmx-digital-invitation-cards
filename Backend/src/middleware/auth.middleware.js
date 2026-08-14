@@ -1,6 +1,11 @@
 const jwt = require("jsonwebtoken");
 
-async function authMiddleware(req,res,next) {
+async function authMiddleware(req, res, next) {
+
+
+    // console.log("Cookies:", req.cookies);
+    // console.log("Headers Cookie:", req.headers.cookie);
+
     try {
         let token = req.cookies.token
 
